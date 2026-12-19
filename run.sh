@@ -88,6 +88,18 @@ exp() {
                 --fuel-capability "$CAP" --variant "$v"
         done
         run scripts/r1_lambda_refine.py --root "$R" --variant "$v" ;;
+      lambda_speed57)
+        local sc feas
+        for sc in CENTRAL_EXTENDED COMPATIBILITY_ENGINE; do
+            feas=continuous_base
+            [ "$sc" = COMPATIBILITY_ENGINE ] && feas=engine_capability
+            run scripts/fueleu_internalization_sweep.py "${common[@]}" --years 2035,2045 \
+                --lambdas 0,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.405,0.41,0.415,0.42,0.425,0.43,0.435,0.44,0.445,0.45,0.455,0.46,0.465,0.47,0.475,0.48,0.485,0.486,0.487,0.488,0.489,0.49,0.495,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1 \
+                --fuel-price-scenario base_2026 --eua "$EUA" --case FI_PRIMARY_NO_CII \
+                --output-dir "$out/lambda_speed57/$sc" --workers "$J" --blend-steps 11 \
+                --speed-search-points 57 --fuel-feasibility "$feas" --scenario-id "$sc" \
+                --skip-m1-regression --fuel-capability "$CAP" --variant "$v"
+        done ;;
       credit_price)
         run scripts/fueleu_credit_price_reopt.py "${common[@]}" --years 2035,2040,2045 \
             --price-scenarios base_2026 --eua "$EUA" --out "$out/credit_price.csv" \
@@ -178,7 +190,7 @@ plan() {
     for e in $LAMBDA2 metric_harmonization metric_harmonization_compat credit_price biofuel \
              retrofit_capex mrv_calibration fuel_robustness fuel_dimension pooling price_surface \
              charter speed_k cii_proxy speed_calibration speed_years metric_harmonization_compat_fieldonly \
-             lambda_compat_engine_fieldonly lambda_refine speed_grid; do
+             lambda_compat_engine_fieldonly lambda_refine speed_grid lambda_speed57; do
         exp "$e" "$CENTRAL"
     done
     if [ "$scope" = full ]; then
@@ -207,6 +219,7 @@ plan() {
     done
     run scripts/r1_slim_vessel_outputs.py --root "$R"
     run scripts/r1_vessel_closed_form_check.py --root "$R"
+    run scripts/r2_speed57_check.py --root "$R" --variant "$CENTRAL"
     run scripts/r1_compare_variants.py --root "$R" --fuel-capability "$CAP"
     run scripts/r1_spec_factorial.py --root "$R"
     if [ "$scope" = full ]; then

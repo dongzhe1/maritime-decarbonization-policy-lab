@@ -28,6 +28,7 @@ results/
 │   ├── lambda/            planning-weight sweep on four fuel menus and three share grids
 │   ├── lambda_fieldonly/  the same sweep on the capability menu, field evidence only
 │   ├── lambda_refine/     refined planning-weight points around the switches
+│   ├── lambda_speed57/    planning-weight sweep re-solved on 57 speed points
 │   ├── speed_years/       speed-only regret by policy year
 │   ├── cii_proxy/         CII proxy rating mix and speed regret under proxy-bias scenarios
 │   └── fuel_robustness/   regret and cost components on restricted fuel menus
@@ -151,7 +152,7 @@ is a code:
 
 Directory contents: **A** = `lambda/`, `metric_harmonization*`, `credit_price*`, `biofuel*`,
 `retrofit_capex*`; **B** = `lambda/`, `metric_harmonization*`; **C** = `metric_harmonization*`
-only. The central variant also has `lambda_fieldonly/`, `lambda_refine/`, `speed_years/`,
+only. The central variant also has `lambda_fieldonly/`, `lambda_refine/`, `lambda_speed57/`, `speed_years/`,
 `cii_proxy/`, `fuel_robustness/`, `metric_harmonization_compat_fieldonly*`, `mrv_calibration*`,
 `pooling*`, `price_surface*`, `charter*`, `speed_k*`, `speed_calibration*` and
 `fuel_dimension*`.
@@ -273,6 +274,32 @@ field evidence only. Columns as in `lambda/`.
 | `<menu>/fueleu_internalization_thresholds.csv` | smallest tested λ (grid-bound) at which 50, 90 or 99% of the fleet avoidable cost is closed, or 90 or 99% of vessels agree with the joint plan by each agreement criterion |
 | `fueleu_internalization_all_curve_refined.csv` | the refined rows of both menus |
 | `refine_summary.csv` | per menu and year: vessels whose switch is bracketed, share of them with an interval at most 0.005 wide, and the widest interval, before and after the refinement |
+
+#### `lambda_speed57/` (`fueleu_internalization_sweep.py`, `r2_speed57_check.py`)
+
+| File | Content |
+|---|---|
+| `<menu>/fueleu_internalization_all_curve.csv`, `_curve.csv`, `_by_type.csv`, `_thresholds.csv` | the λ sweep of the broad (`CENTRAL_EXTENDED`) and capability (`COMPATIBILITY_ENGINE`) menus in 2035 and 2045 at the 43 λ values of `lambda/` and `lambda_refine/`, re-solved with 57 instead of 15 speed points. Columns as in `lambda/` |
+| `speed57_summary.csv` | one row per menu and year comparing each vessel with the 15-point sweep (columns below) |
+
+`speed57_summary.csv`: `n_vessels`; `speed_points_ref`, `speed_points_fine` (15 and 57);
+`mean_regret_ref_pct`, `mean_regret_fine_pct` (mean regret at λ = 0 on each grid);
+`max_abs_regret_change_pp`, `n_regret_change_gt_0p1pp` (largest change for one vessel, and
+vessels changing by more than 0.1 percentage points); `max_abs_regret_change_same_path_pp`
+(the same among vessels whose pathways are unchanged); `n_ets_path_changed`,
+`n_joint_path_changed`, `n_any_path_changed` (vessels whose fuel pathway changes in the
+ETS-only plan, the joint plan, or either); `max_abs_share_change_ets_same_path`,
+`max_abs_share_change_joint_same_path`, `n_share_changed` (biofuel-share changes among vessels
+with unchanged pathways); `mean_abs_speed_change_joint_kn` (mean change of the joint speed,
+knots); `n_switching_ref`, `n_switching_fine` (vessels whose ETS-only pathway switches within
+the sweep); `n_interval_same`, `n_interval_changed`, `n_interval_shift_le_1step`,
+`max_abs_interval_shift` (switching intervals compared, and the largest shift of the closing
+λ); `switch_close_ref_min/max`, `switch_close_fine_min/max` (range of the closing λ);
+`modal_switch_ref`, `modal_switch_fine` (fleet-modal switching interval on each grid);
+`cf_share_inside_ref`, `cf_share_inside_fine` (share of vessels whose closed-form switching
+weight lies inside the swept interval, broad menu only); `n_matched_speed_grid_check`,
+`max_abs_diff_vs_speed_grid_check_pp` (agreement of the λ = 0 regret with the 57-point grid
+of `checks/speed_grid/`).
 
 #### `metric_harmonization*.csv` (`metric_harmonization.py`)
 
